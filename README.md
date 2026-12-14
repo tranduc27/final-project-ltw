@@ -2,16 +2,6 @@
 
 Ứng dụng Photo Sharing bằng Next.js và MongoDB/Mongoose. Phạm vi gồm User List, User Detail, User Photos, login/logout, đăng ký mật khẩu, comment ảnh và upload ảnh.
 
-## Chạy ứng dụng
-
-```bash
-npm install
-cp .env.example .env.local
-npm run seed
-npm run dev
-```
-
-MongoDB phải đang chạy, hoặc thay `MONGODB_URI` trong `.env.local` bằng URI MongoDB Atlas. Sau khi seed, mở `http://localhost:3000`; tài khoản demo là `alex` / `photo123`.
 
 ## API kế thừa từ Lab 1 và Lab 2
 
