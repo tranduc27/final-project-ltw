@@ -1,0 +1,12 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+export default function PhotoDetail({ photoId }) {
+  const [photo, setPhoto] = useState(); const [comment, setComment] = useState(""); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
+  const reload = () => fetch(`/api/photos/${photoId}`, { cache: "no-store" }).then(async (r) => r.ok ? setPhoto(await r.json()) : setError("Photo not found."));
+  useEffect(() => { reload(); }, [photoId]);
+  async function addComment(event) { event.preventDefault(); setBusy(true); setError(""); const response = await fetch(`/commentsOfPhoto/${photoId}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ comment }) }); const data = await response.json(); setBusy(false); if (!response.ok) return setError(data.error || "Could not post comment."); setPhoto((old) => ({ ...old, comments: [...old.comments, data] })); setComment(""); }
+  if (!photo) return <section className="loading-view">{error || "Loading photo…"}</section>;
+  return <section className="photo-detail"><Link href={`/photos/${photo.user_id}`} className="back-link">← Back to photos</Link><div className="photo-stage"><img src={photo.file_name} alt={photo.caption || "Photo"} /></div><div className="photo-meta"><div><p className="eyebrow">PHOTO NOTE</p><h1>{photo.caption || "Untitled moment"}</h1><p>Posted {new Date(photo.date_time).toLocaleString()}</p></div></div><div className="comments"><div className="section-heading"><div><p className="eyebrow">CONVERSATION</p><h2>Comments</h2></div><span>{photo.comments.length}</span></div>{photo.comments.length === 0 && <p className="muted">Be the first to leave a thought.</p>}{photo.comments.map((item) => <article className="comment" key={item._id}><span className="comment-avatar">{item.user.first_name[0]}</span><div><b>{item.user.first_name} {item.user.last_name}</b><small>{new Date(item.date_time).toLocaleString()}</small><p>{item.comment}</p></div></article>)}<form className="comment-form" onSubmit={addComment}><label htmlFor="comment">Add a comment</label><textarea id="comment" value={comment} onChange={(event) => setComment(event.target.value)} placeholder="What does this photo make you think of?" /><div><span className="form-error">{error}</span><button className="primary-button" disabled={busy}>Post comment</button></div></form></div></section>;
+}

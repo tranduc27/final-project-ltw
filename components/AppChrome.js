@@ -1,0 +1,12 @@
+"use client";
+import Link from "next/link";
+import { AppBar, Toolbar, Typography } from "@mui/material";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+export default function AppChrome({ currentUser, context = "Photo sharing", children }) {
+  const router = useRouter(); const [users, setUsers] = useState([]);
+  useEffect(() => { fetch("/user/list", { cache: "no-store" }).then((r) => r.ok ? r.json() : []).then(setUsers); }, []);
+  async function logout() { await fetch("/admin/logout", { method: "POST" }); router.replace("/login"); router.refresh(); }
+  return <div className="app-layout"><aside className="sidebar"><Link href={`/users/${currentUser._id}`} className="logo"><i>✦</i> PHOTO APP</Link><div className="signed-in"><span className="avatar">{currentUser.first_name[0]}</span><div><b>{currentUser.first_name} {currentUser.last_name}</b><small>@{currentUser.login_name}</small></div></div><nav><p className="nav-label">PEOPLE</p>{users.map((user) => <Link className="person-link" key={user._id} href={`/users/${user._id}`}><span>{user.first_name[0]}{user.last_name[0]}</span>{user.first_name} {user.last_name}</Link>)}</nav></aside><div className="content"><AppBar position="static" color="transparent" elevation={0} sx={{ borderBottom: "1px solid #dfdfd7", backgroundColor: "#fbfaf5" }}><Toolbar sx={{ width: "100%", minHeight: "72px !important", paddingInline: { xs: 2.5, md: 10 }, display: "flex", justifyContent: "space-between", gap: 2 }}><Typography component="p" sx={{ color: "#78817d", fontFamily: "var(--font-mono), monospace", fontSize: "0.65rem", letterSpacing: "0.12em", textTransform: "uppercase", flexShrink: 0 }}>Trần Đình Đức</Typography><div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 18, minWidth: 0 }}><Typography component="span" sx={{ color: "#78817d", fontFamily: "var(--font-mono), monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase" }}>{context}</Typography><Typography component="span" sx={{ color: "#26362e", fontSize: "0.82rem", fontWeight: 700, whiteSpace: "nowrap" }}>Hi {currentUser.first_name}</Typography><Link href="/upload" style={{ color: "#3b5b47", fontSize: "0.82rem", fontWeight: 700, whiteSpace: "nowrap" }}>Add Photo</Link><button onClick={logout} style={{ border: 0, background: "transparent", color: "#3b5b47", fontSize: "0.82rem", fontWeight: 700, padding: 0, whiteSpace: "nowrap" }}>Logout</button></div></Toolbar></AppBar>{children}</div></div>;
+}

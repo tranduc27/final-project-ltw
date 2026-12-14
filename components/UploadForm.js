@@ -1,0 +1,8 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+export default function UploadForm() {
+  const router = useRouter(); const [file, setFile] = useState(); const [caption, setCaption] = useState(""); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
+  async function submit(event) { event.preventDefault(); setError(""); if (!file) return setError("Choose an image to upload."); setBusy(true); const form = new FormData(); form.set("photo", file); form.set("caption", caption); const response = await fetch("/photos/new", { method: "POST", body: form }); const data = await response.json(); setBusy(false); if (!response.ok) return setError(data.error || "Could not upload image."); router.push(`/photo/${data._id}`); router.refresh(); }
+  return <section className="upload-view"><p className="eyebrow">NEW MOMENT</p><h1>Add a photo</h1><p className="upload-lede">Choose an image and give it a short note. It will appear in your gallery right away.</p><form className="upload-form" onSubmit={submit}><label className="file-picker"><input type="file" accept="image/*" onChange={(event) => setFile(event.target.files?.[0])} /><strong>{file ? file.name : "Choose an image"}</strong><span>JPG, PNG, WebP or GIF — up to 8 MB</span></label><label className="field"><span>Caption</span><input value={caption} onChange={(event) => setCaption(event.target.value)} placeholder="Give this moment a name" /></label>{error && <p className="notice error">{error}</p>}<button className="primary-button" disabled={busy}>{busy ? "Uploading…" : "Add Photo"}</button></form></section>;
+}
