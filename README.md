@@ -1,4 +1,4 @@
-# Photo App - Labs 1, 2 & Final Project
+# Photo App -Final Project
 
 Ứng dụng Photo Sharing bằng Next.js và MongoDB/Mongoose. Phạm vi gồm User List, User Detail, User Photos, login/logout, đăng ký mật khẩu, comment ảnh và upload ảnh.
 
